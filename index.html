@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BreadQuack Kingdom</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <h1>BreadQuack Kingdom</h1>
+      <div class="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter username" />
+          <small>Only letters, numbers, and underscores</small>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password" />
+          <small>At least 8 characters</small>
+        </div>
+        <div class="form-buttons">
+          <button class="action-btn" id="loginBtn">Login</button>
+          <button class="action-btn secondary" id="signupBtn">Sign Up</button>
+        </div>
+        <div class="error-message" id="loginError"></div>
+      </div>
+    </div>
+  </div>
+  <div class="loading-overlay hidden" id="loadingOverlay">
+    <div class="loading-card">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Loading your kingdom...</div>
+    </div>
+  </div>
+
+  <div class="game-shell hidden" id="gameShell">
+    <header class="top-bar glass-panel">
+      <div class="top-left">
+        <div class="currency-card bread-card">
+          <div class="label">Bread</div>
+          <div id="breadValue" class="value">0</div>
+          <div id="breadRate" class="subvalue">0 / sec</div>
+        </div>
+        <div class="currency-card feather-card">
+          <div class="label">Feathers</div>
+          <div id="featherValue" class="value">0</div>
+          <div class="subvalue">Rebirth power</div>
+        </div>
+        <div class="event-timer" id="eventTimer">Next Event: 10:00</div>
+      </div>
+      <div class="top-right user-panel">
+        <div class="user-badge">
+          <span id="userStatus" class="status-dot offline"></span>
+          <span id="currentUserDisplay">Guest</span>
+        </div>
+        <button class="icon-btn" id="helpBtn" title="Help">❓</button>
+        <button class="icon-btn" id="achievementsBtn" title="Achievements">🏆</button>
+        <button class="icon-btn" id="statsBtn" title="Stats">📊</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+        <button class="icon-btn" id="soundToggle" title="Sound">🔊</button>
+        <button class="icon-btn" id="logoutBtn" title="Logout">🚪</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="gameplayTab">Gameplay</button>
+      <button class="tab-btn" data-tab="tradeTab">Trade</button>
+    </div>
+
+    <div id="gameplayTab" class="tab-content">
+      <main class="main-grid">
+      <aside class="side-panel glass-panel nav-panel">
+        <div class="nav-title">Navigation</div>
+        <button class="nav-btn active" data-section="clickZone">Click</button>
+        <button class="nav-btn" data-section="shopPanel">Shop</button>
+        <button class="nav-btn" data-section="duckCollection">Ducks</button>
+        <button class="nav-btn" data-section="rebirthPanel">Rebirth</button>
+      </aside>
+
+      <section class="center-panel glass-panel" id="clickZone">
+        <div class="scene">
+          <div class="pond-glow"></div>
+          <div class="pond"></div>
+          <div class="duck-frame">
+            <div class="duck" id="duckButton">
+              <div class="wing"></div>
+              <div class="eye left"></div>
+              <div class="eye right"></div>
+              <div class="beak"></div>
+              <div class="duck-bubble">CLICK ME</div>
+            </div>
+          </div>
+          <div class="click-prompt">CLICK THE DUCK!</div>
+          <div class="duck-toolbar">
+            <div class="progress-card">
+              <div class="progress-label">Food</div>
+              <div class="progress-bar"><div id="foodBar"></div></div>
+              <div class="progress-note" id="foodValue">100 / 100</div>
+            </div>
+            <div class="progress-card">
+              <div class="progress-label">Egg Hatch</div>
+              <div class="progress-bar"><div id="hatchBar"></div></div>
+              <div class="progress-note" id="hatchValue">0 / 20 eggs to hatch Common Duck</div>
+            </div>
+            <div class="duck-actions">
+              <button class="action-btn" id="feedBtn">Feed Duck (35 Bread)</button>
+              <button class="action-btn" id="hatchBtn">Hatch Egg</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel glass-panel shop-panel" id="shopPanel">
+        <div class="side-title">Emporium</div>
+        <div class="shop-list" id="shopList"></div>
+      </aside>
+    </main>
+
+    <section class="bottom-panel glass-panel" id="duckCollection">
+      <div class="section-title">Duck Collection</div>
+      <div class="duck-grid" id="duckGrid"></div>
+    </section>
+
+    <section class="summary-panels">
+      <div class="mini-panel glass-panel" id="rebirthPanel">
+        <div class="panel-title">Rebirth</div>
+        <div class="panel-copy">Turn Bread into Feathers and unlock stronger growth.</div>
+        <div class="rebirth-stats">You gain <span id="nextFeathers">0</span> feathers on reset.</div>
+        <button class="action-btn" id="rebirthBtn">Rebirth Now</button>
+      </div>
+    </section>
+  </div>
+
+  <section id="tradeTab" class="tab-content hidden">
+    <div class="trade-grid">
+      <aside class="side-panel glass-panel trade-panel">
+        <div class="side-title">Global Trade</div>
+        <input id="tradeSearchInput" class="text-input" placeholder="Search username" />
+        <div class="trade-note">Search other players to trade pets. Green means online.</div>
+        <div class="user-list" id="tradeUserList"></div>
+      </aside>
+      <section class="center-panel glass-panel trade-panel-detail">
+        <div class="section-title">Trade Market</div>
+        <div class="trade-detail" id="tradeDetail">
+          <p>Select a player to view their pets and status.</p>
+        </div>
+        <div class="section-title">Your Pets</div>
+        <div class="duck-grid" id="myTradeDucks"></div>
+      </section>
+    </div>
+  </section>
+
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <div class="particle-layer" id="particleLayer"></div>
+  <div class="death-overlay hidden" id="deathOverlay">
+    <div class="death-card">
+      <h2>Duck Starved</h2>
+      <p>Your nest has been wiped out. Press retry to start again.</p>
+      <button class="action-btn" id="retryBtn">Retry</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="achievementsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Achievements</h2>
+        <button class="close-btn" data-close="achievementsModal">✕</button>
+      </div>
+      <div class="modal-body" id="achievementList"></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="statsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Stats</h2>
+        <button class="close-btn" data-close="statsModal">✕</button>
+      </div>
+      <div class="modal-body stats-body">
+        <div class="stat-row"><span>Clicks</span><span id="statClicks">0</span></div>
+        <div class="stat-row"><span>Total Bread</span><span id="statTotalBread">0</span></div>
+        <div class="stat-row"><span>Rebirths</span><span id="statRebirths">0</span></div>
+        <div class="stat-row"><span>Best Combo</span><span id="statCombo">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="close-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <label class="switch-row">
+          <span>Sound Effects</span>
+          <button class="toggle-btn" id="soundToggleBtn">On</button>
+        </label>
+        <label class="switch-row">
+          <span>Auto Save</span>
+          <button class="toggle-btn" id="autoSaveBtn">On</button>
+        </label>
+        <label class="switch-row">
+          <span>Disable Trading</span>
+          <button class="toggle-btn" id="disableTradingBtn">Off</button>
+        </label>
+        <label class="switch-row">
+          <span>Auto Feed</span>
+          <button class="toggle-btn" id="autoFeedBtn">Off</button>
+        </label>
+        <div class="slider-row">
+          <span>Auto Feed Threshold</span>
+          <div class="slider-group">
+            <input id="autoFeedThreshold" type="range" min="10" max="80" step="5" value="50" />
+            <span id="autoFeedThresholdValue">50%</span>
+          </div>
+        </div>
+        <label class="switch-row">
+          <span>Logout</span>
+          <button class="action-btn" id="logoutBtn">Logout</button>
+        </label>
+        <div class="settings-note">Your game saves automatically every few seconds. Auto-feed works in the background across tabs.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="helpModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Help & Rules</h2>
+        <button class="close-btn" data-close="helpModal">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <p>Welcome to BreadQuack Kingdom. Click the duck to collect bread, hatch new pets, and build your collection.</p>
+        <p>Feed your duck before food reaches 0 or it will starve and your save will reset.</p>
+        <p>Auto-feed can keep your duck healthy automatically when the food level falls below your chosen threshold.</p>
+        <p>Disable trading to hide the trade plaza if you want to play solo.</p>
+        <p>If you overfeed your duck while it is already very full, it may explode!</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="tutorialPromptOverlay">
+    <div class="modal-card tutorial-card">
+      <div class="modal-header">
+        <h2>New Player Tutorial</h2>
+      </div>
+      <div class="modal-body settings-body">
+        <p>You are a new player. Want to learn the basics?</p>
+        <div class="tutorial-actions">
+          <button class="action-btn" id="tutorialYesBtn">Yes</button>
+          <button class="action-btn" id="tutorialNoBtn">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="tutorialOverlay">
+    <div class="modal-card tutorial-card">
+      <div class="modal-header">
+        <h2>Tutorial</h2>
+      </div>
+      <div class="modal-body settings-body" id="tutorialContent">
+        <p>Click the duck to collect bread and hatch your first pet.</p>
+        <p>Keep an eye on the food meter and feed the duck before it gets too low.</p>
+        <p>Use Auto Feed in settings to keep the duck healthy automatically.</p>
+      </div>
+      <div class="tutorial-actions">
+        <button class="action-btn" id="tutorialDoneBtn">Start Playing</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
